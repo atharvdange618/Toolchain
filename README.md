@@ -36,6 +36,8 @@ Requires Node.js 20.12 or later.
 
 The refused stacks' type checkers need the TypeScript compiler API, which TypeScript 7 doesn't ship, so `typecheck` would pass while checking no component files. `init` exits 1 and writes nothing. [Why, and what to do instead](docs/configuration.md#unsupported-stacks).
 
+Next.js below 16.5 keeps the TypeScript 5 or 6 you already have, because its config loader cannot read `next.config.ts` with TypeScript 7. A project on 7 is pinned back to `^5.9.3`, and one with no TypeScript gets it. Re-run `init` after upgrading to Next 16.5 or later.
+
 ## Commands
 
 ### `init`: add the toolchain to a project

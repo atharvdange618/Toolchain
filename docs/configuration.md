@@ -41,6 +41,8 @@ The generated `tsconfig.json` includes strict options:
 
 Node apps (the `plain` and `express` templates) get `NodeNext` resolution and compile `src` to `dist` instead of `bundler`. The monorepo templates write a solution-style root `tsconfig.json` (`files: []` plus a `references` entry per package), and each package has its own `composite: true` config. `init` leaves a monorepo's `tsconfig.json` alone when there is one and writes none when there isn't, because an empty root config makes tsc check every package with the wrong options.
 
+`init` installs TypeScript 7. Next.js below 16.5 is the exception: its config loader calls `ts.sys.fileExists`, which TypeScript 7 removed, so `next build` and `next typegen` fail on `next.config.ts` with "Cannot read properties of undefined (reading 'fileExists')". Those projects keep a TypeScript 5 or 6 they already have, get `^5.9.3` when they have none or already run 7, and `init` says which. Re-run `init` after upgrading to Next 16.5 or later to move to 7.
+
 ## Lint rules
 
 The generated `.oxlintrc.json` picks its plugins from what's in your `package.json`:
