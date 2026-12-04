@@ -1,5 +1,6 @@
 import { effectiveScripts, type Entry } from '../generators/entry.js';
 import { withHookWants } from '../generators/husky.js';
+import { pinnedTypeScriptForNext } from '../generators/package-json.js';
 import { assertPattern, type ChoiceFlags, updateCommand } from '../manifest/choices.js';
 import { decide, type Decision, nextManifest } from '../manifest/decide.js';
 import { isHookPath } from '../manifest/manifest.js';
@@ -79,18 +80,22 @@ export async function update(options: {
     const missing = entries
       .filter((entry) => entry.path.startsWith(dependencyPrefix))
       .map((entry) => entry.path.slice(dependencyPrefix.length));
+    // A Next below 16.5 cannot load next.config.ts with TypeScript 7, so a
+    // missing TypeScript gets 5.9 from the same rule init uses, with no lookup.
+    const typeScriptPin = pinnedTypeScriptForNext(project.info, project.pkg);
+    const lookups = missing.filter((name) => !(name === 'typescript' && typeScriptPin));
     const versions =
-      missing.length > 0
+      lookups.length > 0
         ? await withProgress(
             'Resolving missing dependency versions',
             'Missing dependency versions resolved',
-            (signal) => getToolchainDeps(missing, signal),
+            (signal) => getToolchainDeps(lookups, signal),
           )
         : {};
     for (const entry of entries) {
       if (!entry.path.startsWith(dependencyPrefix)) continue;
       const name = entry.path.slice(dependencyPrefix.length);
-      const version = versions[name];
+      const version = name === 'typescript' && typeScriptPin ? typeScriptPin : versions[name];
       if (!version || version === 'toolchain:unresolved')
         throw new Error(`Could not resolve required dependency: ${name}`);
       entry.want = JSON.stringify(version);

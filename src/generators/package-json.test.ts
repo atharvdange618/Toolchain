@@ -309,3 +309,55 @@ describe('updatePackageJson TypeScript upgrade', () => {
     expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('Upgrading typescript'));
   });
 });
+
+describe('updatePackageJson Next.js TypeScript 7 gate', () => {
+  function planFor(next: string, typescript?: string): Record<string, string> {
+    const pkg: Record<string, unknown> = { dependencies: { next }, name: 'my-app' };
+    if (typescript !== undefined) pkg['devDependencies'] = { typescript };
+    writeFileSync(path.join(dir, 'package.json'), JSON.stringify(pkg));
+    const { entries, messages } = planPackageJson(
+      pkg,
+      { ...BASE_INFO, framework: 'next', hasReact: true },
+      { oxlint: '^1.0.0', typescript: '^7.0.2' },
+    );
+    applyEntries(dir, entries);
+    for (const message of messages) warn(message.text);
+    return readPkg()['devDependencies'] as Record<string, string>;
+  }
+
+  it.each(['^16.1.6', '16.4.9', '15.5.0'])(
+    'leaves TypeScript 5 alone on Next %s, which cannot transpile next.config.ts on 7',
+    (next) => {
+      expect(planFor(next, '^5.9.2')['typescript']).toBe('^5.9.2');
+
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('cannot transpile next.config.ts with TypeScript 7'),
+      );
+      expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('Upgrading typescript'));
+    },
+  );
+
+  it('pins TypeScript back to 5.9 when a Next below 16.5 already runs 7', () => {
+    expect(planFor('16.1.6', '^7.0.2')['typescript']).toBe('^5.9.3');
+
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('instead of ^7.0.2'));
+  });
+
+  it('installs TypeScript 5.9 when a Next below 16.5 has none', () => {
+    expect(planFor('16.1.6')['typescript']).toBe('^5.9.3');
+  });
+
+  it.each(['^16.5.0', '^16.10.2', 'latest', 'canary'])(
+    'upgrades to TypeScript 7 on Next %s',
+    (next) => {
+      expect(planFor(next, '~6.0.2')['typescript']).toBe('^7.0.2');
+
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('Upgrading typescript from ~6.0.2 to 7'),
+      );
+      expect(warn).not.toHaveBeenCalledWith(
+        expect.stringContaining('cannot transpile next.config.ts'),
+      );
+    },
+  );
+});

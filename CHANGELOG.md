@@ -2,6 +2,12 @@
 
 Notable changes to `@atharvdange/toolchain`. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- `init` no longer upgrades Next.js below 16.5 to TypeScript 7. Next's config loader calls `ts.sys.fileExists`, which TypeScript 7 removed, so `build` and `typecheck` failed on `next.config.ts` with "Cannot read properties of undefined (reading 'fileExists')". Those projects keep a TypeScript 5 or 6 they already have, get `^5.9.3` when they have none or already run 7, and `init` prints the reason. A project that 3.0.0 already broke gets pinned back by running `init` again, and `update` restores the same range without a registry lookup. ([#19](https://github.com/atharvdange618/toolchain/issues/19))
+
 ## [3.0.0] - 2026-11-21
 
 ### Changed

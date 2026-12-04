@@ -612,6 +612,24 @@ describe('dependency restoration and recovery', () => {
     });
   });
 
+  it('restores TypeScript 5.9 for a Next below 16.5 without a registry command', async () => {
+    await fresh({ dependencies: { next: '16.1.6', react: '^19.2.3' }, name: 'demo' });
+    const deps = (): Record<string, string> =>
+      json('package.json')['devDependencies'] as Record<string, string>;
+    expect(deps()['typescript']).toBe('^5.9.3');
+    editPackage((pkg) => {
+      delete (pkg['devDependencies'] as Record<string, string>)['typescript'];
+    });
+    expect(await run()).toBe(0);
+    expect(getToolchainDeps).not.toHaveBeenCalled();
+    expect(deps()['typescript']).toBe('^5.9.3');
+    expect(runTask).toHaveBeenCalledExactlyOnceWith('pnpm install', {
+      cwd: dir,
+      title: 'Installing dependencies with pnpm',
+      successMessage: 'Dependencies installed',
+    });
+  });
+
   it('leaves every byte untouched when a required version lookup fails', async () => {
     editPackage((pkg) => {
       delete (pkg['devDependencies'] as Record<string, string>)['husky'];

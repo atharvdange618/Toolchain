@@ -100,19 +100,40 @@ export function planPackageJson(
     Object.entries(allDeps).filter(([name]) => !removed.includes(name)),
   );
 
-  const typescriptWarning = typescriptMajorBumpWarning(existingDeps['typescript']);
+  // Next below 16.5 loads next.config.ts through the TypeScript 5 `ts.sys`
+  // shape, which TypeScript 7 removed. A TypeScript already on 5 or 6 stays;
+  // none at all, or one already on 7, gets the cap.
+  const legacyNext = info.framework === 'next' && !nextSupportsTypeScript7(deps['next']);
+  const typeScriptPin = legacyNext ? pinnedTypeScriptForNext(info, pkg) : undefined;
+  if (legacyNext) {
+    const existing = existingDeps['typescript'];
+    const outcome =
+      typeScriptPin === undefined
+        ? `stays at ${existing}`
+        : `is set to ${typeScriptPin}${existing === undefined ? '' : ` instead of ${existing}`}`;
+    warn(
+      `Next ${deps['next']} cannot transpile next.config.ts with TypeScript 7 (fixed in Next 16.5), so typescript ${outcome}. Re-run init after upgrading to Next 16.5 to get TypeScript 7.`,
+    );
+  }
+  const plannedDeps = { ...toolchainDeps };
+  if (legacyNext && typeScriptPin === undefined) delete plannedDeps['typescript'];
+  else if (typeScriptPin !== undefined) plannedDeps['typescript'] = typeScriptPin;
+
+  const typescriptWarning = legacyNext
+    ? undefined
+    : typescriptMajorBumpWarning(existingDeps['typescript']);
   if (typescriptWarning) warn(typescriptWarning);
-  const depConflicts = Object.keys(toolchainDeps).filter(
-    (key) => key in existingDeps && existingDeps[key] !== toolchainDeps[key],
+  const depConflicts = Object.keys(plannedDeps).filter(
+    (key) => key in existingDeps && existingDeps[key] !== plannedDeps[key],
   );
   if (depConflicts.length > 0) {
     warn(
       `Overwriting existing devDependency versions: ${depConflicts
-        .map((key) => `${key} (${existingDeps[key]} -> ${toolchainDeps[key]})`)
+        .map((key) => `${key} (${existingDeps[key]} -> ${plannedDeps[key]})`)
         .join(', ')}`,
     );
   }
-  for (const [name, version] of Object.entries(toolchainDeps)) {
+  for (const [name, version] of Object.entries(plannedDeps)) {
     entries.push({ path: `package.json#devDependencies.${name}`, want: JSON.stringify(version) });
   }
 
@@ -129,6 +150,34 @@ export function hasNextTypegen(range: string | undefined): boolean {
   return major > 15 || (major === 15 && minor >= 5);
 }
 
+// TypeScript 7 support in next.config.ts arrived in Next 16.5. Before that the
+// config loader calls ts.sys.fileExists, which TypeScript 7 dropped, so build
+// and typecheck fail on next.config.ts with "Cannot read properties of
+// undefined (reading 'fileExists')". TypeScript 6 still has the ts.sys shape.
+export function nextSupportsTypeScript7(range: string | undefined): boolean {
+  const match = range?.match(/(\d+)(?:\.(\d+))?/);
+  if (!match) return true;
+  const major = Number(match[1]);
+  const minor = Number(match[2] ?? 0);
+  return major > 16 || (major === 16 && minor >= 5);
+}
+
+// The range to install instead of the toolchain's TypeScript 7 for a Next below
+// 16.5, or undefined when the project's own TypeScript 5 or 6 can stay.
+export function pinnedTypeScriptForNext(
+  info: ProjectInfo,
+  pkg: Record<string, unknown>,
+): string | undefined {
+  if (info.framework !== 'next') return undefined;
+  const deps = {
+    ...(pkg['dependencies'] as Record<string, string> | undefined),
+    ...(pkg['devDependencies'] as Record<string, string> | undefined),
+  };
+  if (nextSupportsTypeScript7(deps['next'])) return undefined;
+  const major = firstMajor(deps['typescript']);
+  return major !== undefined && major >= 5 && major < 7 ? undefined : '^5.9.3';
+}
+
 // v2 lints with oxlint and moves ESLint configs aside, so these packages
 // (v1's own, plus what create-next-app and create-vite add) only cost
 // install time. Covers eslint, @eslint/*, typescript-eslint,
@@ -140,8 +189,13 @@ export const ESLINT_DEP =
 // ponytail: reads the first number in the range, so "~6.0.3" and "^5.8.0"
 // count as below 7 and "latest" or "catalog:" are skipped. Use semver's
 // minVersion if odd ranges ever show up.
-function typescriptMajorBumpWarning(range: string | undefined): string | undefined {
+function firstMajor(range: string | undefined): number | undefined {
   const major = Number(/\d+/.exec(range ?? '')?.[0]);
-  if (Number.isNaN(major) || major >= 7) return undefined;
+  return Number.isNaN(major) ? undefined : major;
+}
+
+function typescriptMajorBumpWarning(range: string | undefined): string | undefined {
+  const major = firstMajor(range);
+  if (major === undefined || major >= 7) return undefined;
   return `Upgrading typescript from ${range} to 7. TypeScript 7 drops baseUrl, moduleResolution "node"/"node10", target "es5", outFile, and module "amd"/"umd"/"system". If typecheck fails, remove those from tsconfig.json.`;
 }
