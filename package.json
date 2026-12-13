@@ -73,7 +73,7 @@
     "*.{json,md,css}": [
       "prettier --write"
     ],
-    "*.{ts,tsx}": [
+    "*.{ts,tsx,mts,cts}": [
       "oxlint --fix --no-error-on-unmatched-pattern",
       "oxlint --no-error-on-unmatched-pattern",
       "prettier --write"

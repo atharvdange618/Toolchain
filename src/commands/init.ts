@@ -110,7 +110,7 @@ export async function init(options: {
   // Expo is the one framework whose .js files stay in the lint run.
   if (!projectInfo.hasTypeScriptFiles && projectInfo.framework !== 'expo') {
     warn(
-      'No TypeScript files found. The generated .oxlintrc.json ignores .js files and lint-staged only matches .ts/.tsx, so a commit would lint nothing. Rename the sources to .ts, or run "oxlint . --fix" by hand.',
+      'No TypeScript files found. The generated .oxlintrc.json ignores .js files and lint-staged only matches .ts/.tsx/.mts/.cts, so a commit would lint nothing. Rename the sources to .ts, or run "oxlint . --fix" by hand.',
     );
   }
 

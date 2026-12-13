@@ -2,6 +2,12 @@
 
 Notable changes to `@atharvdange/toolchain`. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- The generated `lint-staged` glob missed `.mts` and `.cts` files, so the pre-commit hook skipped them and `format:check` caught the unformatted file only after a push. Both globs, Expo and every other framework, now include `mts` and `cts`. `update` applies it to an unedited `lint-staged` with no prompt. ([#21](https://github.com/atharvdange618/toolchain/issues/21))
+
 ## [3.0.0] - 2026-11-21
 
 ### Changed
