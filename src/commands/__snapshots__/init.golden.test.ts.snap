@@ -874,7 +874,7 @@ coverage
   "devDependencies": {
     "husky": "^9.0.0",
     "oxlint": "^1.0.0",
-    "typescript": "^7.0.2"
+    "typescript": "^5.9.3"
   }
 }
 ",

@@ -612,6 +612,20 @@ describe('dependency restoration and recovery', () => {
     });
   });
 
+  it('restores the capped TypeScript range on Next before 16.5 (#19)', async () => {
+    await fresh({
+      dependencies: { next: '^16.1.6', react: '^19.0.0' },
+      name: 'demo',
+    });
+    editPackage((pkg) => {
+      delete (pkg['devDependencies'] as Record<string, string>)['typescript'];
+    });
+    expect(await run()).toBe(0);
+    expect((json('package.json')['devDependencies'] as Record<string, string>)['typescript']).toBe(
+      '^5.9.3',
+    );
+  });
+
   it('leaves every byte untouched when a required version lookup fails', async () => {
     editPackage((pkg) => {
       delete (pkg['devDependencies'] as Record<string, string>)['husky'];

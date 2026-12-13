@@ -15,15 +15,16 @@ const { warn } = await import('../utils/logger.js');
 
 // planPackageJson writes nothing, so apply its plan the way init does and
 // keep these tests on what lands in package.json.
-function updatePackageJson(targetDir: string, info: ProjectInfo): void {
+function updatePackageJson(
+  targetDir: string,
+  info: ProjectInfo,
+  toolchainDeps: Record<string, string> = { oxlint: '^1.0.0', prettier: '^3.0.0' },
+): void {
   const pkg = JSON.parse(readFileSync(path.join(targetDir, 'package.json'), 'utf8')) as Record<
     string,
     unknown
   >;
-  const { entries, messages } = planPackageJson(pkg, info, {
-    oxlint: '^1.0.0',
-    prettier: '^3.0.0',
-  });
+  const { entries, messages } = planPackageJson(pkg, info, toolchainDeps);
   applyEntries(targetDir, entries);
   for (const message of messages) warn(message.text);
 }
@@ -310,5 +311,46 @@ describe('updatePackageJson TypeScript upgrade', () => {
     updatePackageJson(dir, BASE_INFO);
 
     expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('Upgrading typescript'));
+  });
+});
+
+// Next before 16.5 transpiles next.config.ts through the TS 5 ts.sys shape
+// that TypeScript 7 removed, so its build fails with TS 7 installed (#19).
+describe('Next.js TypeScript cap (#19)', () => {
+  function typescriptFor(next: string, existing?: string): string | undefined {
+    writeFileSync(
+      path.join(dir, 'package.json'),
+      JSON.stringify({
+        ...(existing ? { devDependencies: { typescript: existing } } : {}),
+        dependencies: { next, react: '^19.0.0' },
+        name: 'my-app',
+      }),
+    );
+
+    updatePackageJson(
+      dir,
+      { ...BASE_INFO, framework: 'next', hasReact: true },
+      {
+        typescript: '^7.0.2',
+      },
+    );
+
+    return (readPkg()['devDependencies'] as Record<string, string>)['typescript'];
+  }
+
+  it.each(['16.1.6', '^15.5.0', '14.2.0'])('caps typescript at ^5.9.3 on Next %s', (next) => {
+    expect(typescriptFor(next)).toBe('^5.9.3');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('capped at ^5.9.3'));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('16.5'));
+    expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('Upgrading typescript'));
+  });
+
+  it.each(['16.5.0', '^17.0.0', 'latest'])('keeps TypeScript 7 on Next %s', (next) => {
+    expect(typescriptFor(next)).toBe('^7.0.2');
+    expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('capped at'));
+  });
+
+  it('downgrades an existing TypeScript 7 on an old Next', () => {
+    expect(typescriptFor('16.1.6', '^7.0.2')).toBe('^5.9.3');
   });
 });
