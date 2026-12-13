@@ -1,5 +1,6 @@
 import { effectiveScripts, type Entry } from '../generators/entry.js';
 import { withHookWants } from '../generators/husky.js';
+import { CAPPED_TYPESCRIPT_RANGE, nextCapsTypeScript } from '../generators/package-json.js';
 import { assertPattern, type ChoiceFlags, updateCommand } from '../manifest/choices.js';
 import { decide, type Decision, nextManifest } from '../manifest/decide.js';
 import { isHookPath } from '../manifest/manifest.js';
@@ -87,13 +88,21 @@ export async function update(options: {
             (signal) => getToolchainDeps(missing, signal),
           )
         : {};
+    // Restoring typescript on Next before 16.5 gets the same cap init writes (#19).
+    const allDeps = {
+      ...(project.pkg['devDependencies'] as Record<string, string>),
+      ...(project.pkg['dependencies'] as Record<string, string>),
+    };
+    const capTypeScript = project.info.framework === 'next' && nextCapsTypeScript(allDeps['next']);
     for (const entry of entries) {
       if (!entry.path.startsWith(dependencyPrefix)) continue;
       const name = entry.path.slice(dependencyPrefix.length);
       const version = versions[name];
       if (!version || version === 'toolchain:unresolved')
         throw new Error(`Could not resolve required dependency: ${name}`);
-      entry.want = JSON.stringify(version);
+      entry.want = JSON.stringify(
+        name === 'typescript' && capTypeScript ? CAPPED_TYPESCRIPT_RANGE : version,
+      );
     }
     entries.push(
       ...project.plan.entries.filter(

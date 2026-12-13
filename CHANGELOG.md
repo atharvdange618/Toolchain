@@ -7,6 +7,7 @@ Notable changes to `@atharvdange/toolchain`. Format based on [Keep a Changelog](
 ### Fixed
 
 - The generated `lint-staged` glob missed `.mts` and `.cts` files, so the pre-commit hook skipped them and `format:check` caught the unformatted file only after a push. Both globs, Expo and every other framework, now include `mts` and `cts`. `update` applies it to an unedited `lint-staged` with no prompt. ([#21](https://github.com/atharvdange618/toolchain/issues/21))
+- `init` on Next.js before 16.5 no longer upgrades `typescript` to 7. Those versions load `next.config.ts` through the TypeScript 5 `ts.sys` shape that TypeScript 7 removed, so `next build` and `next typegen` failed after `init` succeeded. They now get `typescript` `^5.9.3` with a warning naming the Next.js 16.5 upgrade path, and `update` applies the same cap when it restores a missing `typescript`. A project already moved to TypeScript 7 by an earlier `init` reruns `init` to get the cap, since `update` never changes an existing range. ([#19](https://github.com/atharvdange618/toolchain/issues/19))
 
 ## [3.0.0] - 2026-11-21
 

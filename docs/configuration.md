@@ -41,6 +41,8 @@ The generated `tsconfig.json` includes strict options:
 
 Node apps (the `plain` and `express` templates) get `NodeNext` resolution and compile `src` to `dist` instead of `bundler`. The monorepo templates write a solution-style root `tsconfig.json` (`files: []` plus a `references` entry per package), and each package has its own `composite: true` config. `init` leaves a monorepo's `tsconfig.json` alone when there is one and writes none when there isn't, because an empty root config makes tsc check every package with the wrong options.
 
+`init` sets `typescript` to `^7.0.2`, except on Next.js before 16.5, where it writes `^5.9.3` and warns instead of upgrading to 7. Next.js before 16.5 loads `next.config.ts` through the TypeScript 5 `ts.sys` shape that TypeScript 7 removed, so `next build` and `next typegen` fail with TypeScript 7 installed; 16.5 is the first release verified to work with it. Upgrade Next.js and rerun `init` to move to TypeScript 7. `update` applies the same cap when it restores a missing `typescript`, but it never changes an existing range, so a project already moved to TypeScript 7 by an earlier `init` keeps that range until `init` runs again.
+
 ## Lint rules
 
 The generated `.oxlintrc.json` picks its plugins from what's in your `package.json`:

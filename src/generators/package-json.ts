@@ -58,6 +58,13 @@ export function planPackageJson(
     ...(pkg['devDependencies'] as Record<string, string>),
     ...(pkg['dependencies'] as Record<string, string>),
   };
+  // Next before 16.5 loads next.config.ts through the TypeScript 5 ts.sys
+  // shape TypeScript 7 removed, so TS 7 breaks its build and typegen (#19).
+  const capTypeScript =
+    info.framework === 'next' && 'typescript' in toolchainDeps && nextCapsTypeScript(deps['next']);
+  const resolvedDeps = capTypeScript
+    ? { ...toolchainDeps, typescript: CAPPED_TYPESCRIPT_RANGE }
+    : toolchainDeps;
   if (info.framework === 'next' && hasNextTypegen(deps['next'])) {
     const typed = ['typecheck', 'lint', 'lint:fix', 'lint:strict'];
     scripts = Object.fromEntries(
@@ -102,23 +109,43 @@ export function planPackageJson(
     Object.entries(allDeps).filter(([name]) => !removed.includes(name)),
   );
 
-  const typescriptWarning = typescriptMajorBumpWarning(existingDeps['typescript']);
-  if (typescriptWarning) warn(typescriptWarning);
-  const depConflicts = Object.keys(toolchainDeps).filter(
-    (key) => key in existingDeps && existingDeps[key] !== toolchainDeps[key],
+  if (capTypeScript) {
+    warn(
+      `Next.js ${deps['next']} cannot load next.config.ts with TypeScript 7, so typescript is capped at ${CAPPED_TYPESCRIPT_RANGE}. Upgrade Next.js to 16.5 or later to use TypeScript 7.`,
+    );
+  } else {
+    const typescriptWarning = typescriptMajorBumpWarning(existingDeps['typescript']);
+    if (typescriptWarning) warn(typescriptWarning);
+  }
+  const depConflicts = Object.keys(resolvedDeps).filter(
+    (key) => key in existingDeps && existingDeps[key] !== resolvedDeps[key],
   );
   if (depConflicts.length > 0) {
     warn(
       `Overwriting existing devDependency versions: ${depConflicts
-        .map((key) => `${key} (${existingDeps[key]} -> ${toolchainDeps[key]})`)
+        .map((key) => `${key} (${existingDeps[key]} -> ${resolvedDeps[key]})`)
         .join(', ')}`,
     );
   }
-  for (const [name, version] of Object.entries(toolchainDeps)) {
+  for (const [name, version] of Object.entries(resolvedDeps)) {
     entries.push({ path: `package.json#devDependencies.${name}`, want: JSON.stringify(version) });
   }
 
   return { entries, messages };
+}
+
+// The TypeScript 5 range capped projects get (#19).
+export const CAPPED_TYPESCRIPT_RANGE = '^5.9.3';
+
+// Next 16.5 is the first release verified to transpile next.config.ts with
+// TypeScript 7. A range's first version decides, as in hasNextTypegen below;
+// a tag like latest or canary has none and means a current Next.
+export function nextCapsTypeScript(range: string | undefined): boolean {
+  const match = range?.match(/(\d+)(?:\.(\d+))?/);
+  if (!match) return false;
+  const major = Number(match[1]);
+  const minor = Number(match[2] ?? 0);
+  return major < 16 || (major === 16 && minor < 5);
 }
 
 // `next typegen` arrived in Next 15.5. A range's first version decides; a tag

@@ -40,7 +40,7 @@ pnpm dlx @atharvdange/toolchain@2 init
 - renames `eslint.config.*`, `.eslintrc.*` and an existing `.oxlintrc.json` to `.bak` and writes a new `.oxlintrc.json`
 - removes ESLint packages from `devDependencies` (`eslint`, `@eslint/*`, `typescript-eslint`, `eslint-plugin-*` and the like)
 - renames v1's `commitlint.config.js` to `.bak` and writes `commitlint.config.mjs`
-- sets `typescript` to `^7.0.2`
+- sets `typescript` to `^7.0.2` (on Next.js before 16.5 it stays at `^5.9.3` instead; see [Configuration](configuration.md#typescript))
 - adds `test` to the pre-commit hook when the project has a test script
 
 Delete the `.bak` files once you've moved over any custom rules you want to keep.
