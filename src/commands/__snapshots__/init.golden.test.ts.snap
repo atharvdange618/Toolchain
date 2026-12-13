@@ -188,7 +188,7 @@ coverage
     "package.json#devDependencies.husky": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
     "package.json#devDependencies.oxlint": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
     "package.json#devDependencies.typescript": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
-    "package.json#lint-staged": "1c373130398f1f10e7f1f147658e6144b4db107aac34ef8d8169bcd8a4494ea3",
+    "package.json#lint-staged": "5382c19c2dabb5c489f399af828da8f08694c49776d3e9b9cdace4dae6a5a769",
     "package.json#scripts.format": "b2fc26bc978872fdb2ac7a7142ea963e9b833e19fef612fdd83225103888ffe5",
     "package.json#scripts.format:check": "db78f5b9e0782b977952d9960b35aa24f6b84e7e1b4a4a1a853fd0e6cb5b901c",
     "package.json#scripts.lint": "bb9991cb7b909de3b75bca9a27655aade19304466215f443bbd5ceed9a5b7bda",
@@ -222,7 +222,7 @@ coverage
     "*.{json,md,css}": [
       "prettier --write"
     ],
-    "*.{js,jsx,cjs,mjs,ts,tsx}": [
+    "*.{js,jsx,cjs,mjs,ts,tsx,mts,cts}": [
       "oxlint --fix --no-error-on-unmatched-pattern",
       "oxlint --no-error-on-unmatched-pattern",
       "prettier --write"
@@ -407,7 +407,7 @@ coverage
     "package.json#devDependencies.husky": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
     "package.json#devDependencies.oxlint": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
     "package.json#devDependencies.typescript": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
-    "package.json#lint-staged": "e678121c345f4113a1c1dd07952307dacf4ba7ae833f40ac951bf37085a3f621",
+    "package.json#lint-staged": "9799ad2ea4d3e4f36dc7ce9398bd0568e0612558c7372160ea30be57d1e2d911",
     "package.json#scripts.format": "b2fc26bc978872fdb2ac7a7142ea963e9b833e19fef612fdd83225103888ffe5",
     "package.json#scripts.format:check": "db78f5b9e0782b977952d9960b35aa24f6b84e7e1b4a4a1a853fd0e6cb5b901c",
     "package.json#scripts.lint": "bb9991cb7b909de3b75bca9a27655aade19304466215f443bbd5ceed9a5b7bda",
@@ -440,7 +440,7 @@ coverage
     "*.{json,md,css}": [
       "prettier --write"
     ],
-    "*.{ts,tsx}": [
+    "*.{ts,tsx,mts,cts}": [
       "oxlint --fix --no-error-on-unmatched-pattern",
       "oxlint --no-error-on-unmatched-pattern",
       "prettier --write"
@@ -627,7 +627,7 @@ coverage
     "package.json#devDependencies.husky": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
     "package.json#devDependencies.oxlint": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
     "package.json#devDependencies.typescript": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
-    "package.json#lint-staged": "e678121c345f4113a1c1dd07952307dacf4ba7ae833f40ac951bf37085a3f621",
+    "package.json#lint-staged": "9799ad2ea4d3e4f36dc7ce9398bd0568e0612558c7372160ea30be57d1e2d911",
     "package.json#scripts.format": "b2fc26bc978872fdb2ac7a7142ea963e9b833e19fef612fdd83225103888ffe5",
     "package.json#scripts.format:check": "db78f5b9e0782b977952d9960b35aa24f6b84e7e1b4a4a1a853fd0e6cb5b901c",
     "package.json#scripts.lint": "bb9991cb7b909de3b75bca9a27655aade19304466215f443bbd5ceed9a5b7bda",
@@ -659,7 +659,7 @@ coverage
     "*.{json,md,css}": [
       "prettier --write"
     ],
-    "*.{ts,tsx}": [
+    "*.{ts,tsx,mts,cts}": [
       "oxlint --fix --no-error-on-unmatched-pattern",
       "oxlint --no-error-on-unmatched-pattern",
       "prettier --write"
@@ -831,7 +831,7 @@ coverage
     "package.json#devDependencies.husky": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
     "package.json#devDependencies.oxlint": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
     "package.json#devDependencies.typescript": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
-    "package.json#lint-staged": "e678121c345f4113a1c1dd07952307dacf4ba7ae833f40ac951bf37085a3f621",
+    "package.json#lint-staged": "9799ad2ea4d3e4f36dc7ce9398bd0568e0612558c7372160ea30be57d1e2d911",
     "package.json#scripts.format": "b2fc26bc978872fdb2ac7a7142ea963e9b833e19fef612fdd83225103888ffe5",
     "package.json#scripts.format:check": "db78f5b9e0782b977952d9960b35aa24f6b84e7e1b4a4a1a853fd0e6cb5b901c",
     "package.json#scripts.lint": "f95afbfdc0f5182c31cae096afdf0895b745f69cddb5a21f7e413f8e22f7cf47",
@@ -865,7 +865,7 @@ coverage
     "*.{json,md,css}": [
       "prettier --write"
     ],
-    "*.{ts,tsx}": [
+    "*.{ts,tsx,mts,cts}": [
       "oxlint --fix --no-error-on-unmatched-pattern",
       "oxlint --no-error-on-unmatched-pattern",
       "prettier --write"
@@ -1050,7 +1050,7 @@ coverage
     "package.json#devDependencies.husky": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
     "package.json#devDependencies.oxlint": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
     "package.json#devDependencies.typescript": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
-    "package.json#lint-staged": "e678121c345f4113a1c1dd07952307dacf4ba7ae833f40ac951bf37085a3f621",
+    "package.json#lint-staged": "9799ad2ea4d3e4f36dc7ce9398bd0568e0612558c7372160ea30be57d1e2d911",
     "package.json#scripts.format": "b2fc26bc978872fdb2ac7a7142ea963e9b833e19fef612fdd83225103888ffe5",
     "package.json#scripts.format:check": "db78f5b9e0782b977952d9960b35aa24f6b84e7e1b4a4a1a853fd0e6cb5b901c",
     "package.json#scripts.lint": "bb9991cb7b909de3b75bca9a27655aade19304466215f443bbd5ceed9a5b7bda",
@@ -1080,7 +1080,7 @@ coverage
     "*.{json,md,css}": [
       "prettier --write"
     ],
-    "*.{ts,tsx}": [
+    "*.{ts,tsx,mts,cts}": [
       "oxlint --fix --no-error-on-unmatched-pattern",
       "oxlint --no-error-on-unmatched-pattern",
       "prettier --write"
@@ -1268,7 +1268,7 @@ coverage
     "package.json#devDependencies.husky": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
     "package.json#devDependencies.oxlint": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
     "package.json#devDependencies.typescript": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
-    "package.json#lint-staged": "e678121c345f4113a1c1dd07952307dacf4ba7ae833f40ac951bf37085a3f621",
+    "package.json#lint-staged": "9799ad2ea4d3e4f36dc7ce9398bd0568e0612558c7372160ea30be57d1e2d911",
     "package.json#scripts.format": "b2fc26bc978872fdb2ac7a7142ea963e9b833e19fef612fdd83225103888ffe5",
     "package.json#scripts.format:check": "db78f5b9e0782b977952d9960b35aa24f6b84e7e1b4a4a1a853fd0e6cb5b901c",
     "package.json#scripts.lint": "bb9991cb7b909de3b75bca9a27655aade19304466215f443bbd5ceed9a5b7bda",
@@ -1306,7 +1306,7 @@ coverage
     "*.{json,md,css}": [
       "prettier --write"
     ],
-    "*.{ts,tsx}": [
+    "*.{ts,tsx,mts,cts}": [
       "oxlint --fix --no-error-on-unmatched-pattern",
       "oxlint --no-error-on-unmatched-pattern",
       "prettier --write"

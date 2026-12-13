@@ -72,7 +72,7 @@ describe('updatePackageJson', () => {
     });
     expect(pkg['lint-staged']).toEqual({
       '*.{json,md,css}': ['prettier --write'],
-      '*.{ts,tsx}': [
+      '*.{ts,tsx,mts,cts}': [
         'oxlint --fix --no-error-on-unmatched-pattern',
         'oxlint --no-error-on-unmatched-pattern',
         'prettier --write',
@@ -87,8 +87,11 @@ describe('updatePackageJson', () => {
     updatePackageJson(dir, { ...BASE_INFO, framework: 'expo', hasReact: true });
     const lintStaged = readPkg()['lint-staged'] as Record<string, string[]>;
 
-    expect(Object.keys(lintStaged)).toEqual(['*.{json,md,css}', '*.{js,jsx,cjs,mjs,ts,tsx}']);
-    expect(lintStaged['*.{js,jsx,cjs,mjs,ts,tsx}']).toEqual([
+    expect(Object.keys(lintStaged)).toEqual([
+      '*.{json,md,css}',
+      '*.{js,jsx,cjs,mjs,ts,tsx,mts,cts}',
+    ]);
+    expect(lintStaged['*.{js,jsx,cjs,mjs,ts,tsx,mts,cts}']).toEqual([
       'oxlint --fix --no-error-on-unmatched-pattern',
       'oxlint --no-error-on-unmatched-pattern',
       'prettier --write',
